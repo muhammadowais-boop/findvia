@@ -81,23 +81,22 @@ export function PropertyCard({
 
       {/* Engagement pills on the photo + information panel, stacked at the base of the photo */}
       <div className="absolute inset-x-2 bottom-2 flex flex-col gap-2">
-      {/* Two staggered rows on every card: reach (impressions · views) on top, the mustard inquiries pill below */}
-      <ul aria-label="Engagement this month" className="flex flex-wrap gap-1.5 px-1">
-        {metrics.map(({ label, value, Icon, accent }) => [
-          accent ? <li key={`${label}-break`} aria-hidden className="h-0 basis-full" /> : null,
+      {/* One row on every card: impressions · views · inquiries (mustard) */}
+      <ul aria-label="Engagement this month" className="flex flex-nowrap gap-1 px-0.5">
+        {metrics.map(({ label, value, Icon, accent }) => (
           <li
             key={label}
             title={`${value.toLocaleString("en-US")} ${label} this month`}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12.5px] font-medium shadow-[0_6px_16px_-8px_rgba(25,27,35,0.45)]",
+              "inline-flex h-7 min-w-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[11.5px] font-medium shadow-[0_6px_16px_-8px_rgba(25,27,35,0.45)]",
               accent ? "bg-mustard-500 text-char-950" : "bg-white text-ink-strong",
             )}
           >
-            <Icon size={14} color="currentColor" className="shrink-0" />
+            <Icon size={12} color="currentColor" className="shrink-0" />
             <span className="tabular">{compact(value)}</span>
-            <span className={accent ? "text-char-950/75" : "text-ink-muted"}>{label}</span>
-          </li>,
-        ])}
+            <span className={cn("truncate", accent ? "text-char-950/75" : "text-ink-muted")}>{label}</span>
+          </li>
+        ))}
       </ul>
       <div className="rounded-[18px] bg-white p-4">
         <div className="flex items-start justify-between gap-3">

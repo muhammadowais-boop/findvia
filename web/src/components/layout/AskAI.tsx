@@ -12,6 +12,15 @@ const SUGGESTIONS = [
   { q: "How are sales tracking against target?", a: "December closed $12.5M across 23 deals — 83% of the $15M target. California drives 57% of sales value this year." },
 ];
 
+/** Four-point sparkle (same shape as the reference button's star). */
+function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="currentColor">
+      <path d="M12 1.5c.5 5.6 4.9 10 10.5 10.5-5.6.5-10 4.9-10.5 10.5C11.5 16.9 7.1 12.5 1.5 12 7.1 11.5 11.5 7.1 12 1.5Z" />
+    </svg>
+  );
+}
+
 export function AskAI() {
   const [open, setOpen] = useState(false);
   const [answer, setAnswer] = useState<(typeof SUGGESTIONS)[number] | null>(null);
@@ -25,9 +34,13 @@ export function AskAI() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Ask AI agents"
-        className="ai-edge group flex h-10 items-center gap-2.5 rounded-[14px] px-3 text-[14px] font-medium text-ink-strong transition-shadow duration-300 cursor-pointer sm:w-[220px] sm:px-3.5"
+        className="ai-glow group flex h-10 w-10 items-center justify-center gap-2 rounded-full text-[14px] font-semibold tracking-[-0.01em] cursor-pointer sm:w-auto sm:justify-start sm:pl-3 sm:pr-4"
       >
-        <MagicStar size={18} color="currentColor" variant={open ? "Bold" : "Linear"} className="text-mustard-500 transition-transform duration-300 group-hover:rotate-12" />
+        {/* Twinkling sparkles (decorative) */}
+        <Sparkle className="ai-glow-spark right-[18%] top-[5px] h-2 w-2 text-white/80" />
+        <Sparkle className="ai-glow-spark bottom-[6px] right-[8%] h-1.5 w-1.5 text-white/70 [animation-delay:0.8s]" />
+        <Sparkle className="ai-glow-spark left-[46%] top-[4px] hidden h-1.5 w-1.5 text-cyan-100/80 [animation-delay:1.5s] sm:block" />
+        <Sparkle className="h-[18px] w-[18px] shrink-0 text-white transition-transform duration-300 group-hover:rotate-12" />
         <span className="hidden sm:inline">Ask AI agents</span>
       </button>
 

@@ -295,9 +295,22 @@ export function FinalCta() {
 const FOOTER = [
   { title: "Buy", links: ["Homes for sale", "New listings", "Open houses", "Mortgage calculator"] },
   { title: "Rent", links: ["Apartments for rent", "Houses for rent", "Rent affordability"] },
-  { title: "Sell", links: ["Get a home valuation", "Find a listing agent", "Recently sold"] },
+  { title: "Tools", links: ["Construction costs", "Area converter", "Neighborhood guides", "All tools"] },
   { title: "Findvia", links: ["About", "For agencies", "Careers", "Contact"] },
 ];
+
+/** Footer links that have a real page; everything else scrolls to the top. */
+const FOOTER_HREF: Record<string, string> = {
+  "Homes for sale": "/properties?deal=Buy",
+  "Apartments for rent": "/properties?deal=Rent",
+  "Houses for rent": "/properties?deal=Rent",
+  "Mortgage calculator": "/tools/mortgage-calculator",
+  "Construction costs": "/tools/construction-cost",
+  "Area converter": "/tools/area-converter",
+  "Neighborhood guides": "/tools/neighborhood-guides",
+  "All tools": "/tools",
+  "For agencies": process.env.NEXT_PUBLIC_DASHBOARD_URL || "/",
+};
 
 export function SiteFooter() {
   return (
@@ -315,7 +328,7 @@ export function SiteFooter() {
               <ul className="mt-4 space-y-2.5">
                 {c.links.map((l) => (
                   <li key={l}>
-                    <a href="#top" className="text-[14px] text-white/60 transition-colors hover:text-champagne">
+                    <a href={FOOTER_HREF[l] ?? "#top"} className="text-[14px] text-white/60 transition-colors hover:text-champagne">
                       {l}
                     </a>
                   </li>

@@ -102,7 +102,9 @@ export function LandingPage() {
       <div id="agencies" className="scroll-mt-20">
         <FeaturedAgencies />
       </div>
-      <MarketMap />
+      <div id="map" className="scroll-mt-20">
+        <MarketMap />
+      </div>
       <FinalCta />
       <SiteFooter />
     </div>

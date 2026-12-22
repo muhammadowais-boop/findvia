@@ -6,6 +6,8 @@ import { CloseCircle, HambergerMenu } from "iconsax-react";
 import { cn } from "@/lib/cn";
 import { Logo } from "@/components/brand/Logo";
 import { WRAP } from "./SiteSections";
+import { ToolsMenu } from "./tools/ToolsMenu";
+import { Fragment } from "react";
 
 /** "Agency sign in" target: the dashboard deployment when the website is hosted on its own (NEXT_PUBLIC_DASHBOARD_URL), else this app's dashboard at "/". */
 const DASHBOARD_HREF = process.env.NEXT_PUBLIC_DASHBOARD_URL || "/";
@@ -33,7 +35,7 @@ export function SiteHeader({ overlay = false, deal, onDeal }: { overlay?: boolea
 
   const hrefFor = (n: (typeof NAV)[number]) => {
     if (n === "Agencies") return onLanding ? "#agencies" : "/home#agencies";
-    if (n === "Guides") return onLanding ? "#top" : "/home";
+    if (n === "Guides") return "/tools/neighborhood-guides";
     return onLanding ? "#top" : `/properties?deal=${n}`;
   };
 
@@ -54,6 +56,8 @@ export function SiteHeader({ overlay = false, deal, onDeal }: { overlay?: boolea
           {NAV.map((n) => {
             const active = n !== "Agencies" && n !== "Guides" && deal === n;
             return (
+              <Fragment key={n}>
+              {n === "Guides" && <ToolsMenu solid={solid} />}
               <Link
                 key={n}
                 href={hrefFor(n)}
@@ -72,6 +76,7 @@ export function SiteHeader({ overlay = false, deal, onDeal }: { overlay?: boolea
               >
                 {n}
               </Link>
+              </Fragment>
             );
           })}
         </nav>
@@ -107,13 +112,16 @@ export function SiteHeader({ overlay = false, deal, onDeal }: { overlay?: boolea
           {NAV.map((n) => (
             <Link
               key={n}
-              href={onLanding && n !== "Agencies" ? "#listings" : hrefFor(n)}
+              href={onLanding && n !== "Agencies" && n !== "Guides" ? "#listings" : hrefFor(n)}
               onClick={() => setMenu(false)}
               className="block rounded-[12px] px-3 py-3 text-[16px] font-medium text-ink-strong hover:bg-mist-50"
             >
               {n}
             </Link>
           ))}
+          <Link href="/tools" onClick={() => setMenu(false)} className="block rounded-[12px] px-3 py-3 text-[16px] font-medium text-ink-strong hover:bg-mist-50">
+            Tools
+          </Link>
           <div className="mt-2 grid grid-cols-2 gap-2 p-1">
             <Link href={DASHBOARD_HREF} className="flex h-11 items-center justify-center rounded-full text-[15px] font-medium ring-1 ring-inset ring-line">
               Agency sign in
