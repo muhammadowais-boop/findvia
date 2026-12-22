@@ -49,7 +49,7 @@ export function ToolsMenu({ solid }: { solid: boolean }) {
       </button>
 
       {open && (
-        <div className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-5">
+        <div className="fixed left-1/2 top-[64px] z-50 -translate-x-1/2 pt-3">
           <div className="animate-pop-in w-[min(760px,calc(100vw-48px))] rounded-[24px] bg-white p-3 shadow-[0_30px_70px_-30px_rgba(25,27,35,0.45)] ring-1 ring-line-soft">
             <div className="grid grid-cols-2 gap-1">
               {TOOLS.map(({ slug, title, desc, href, Icon, isNew }) => (
