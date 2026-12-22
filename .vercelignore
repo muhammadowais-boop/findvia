@@ -1,0 +1,11 @@
+node_modules
+.next
+.next-share
+dist
+.expo
+share
+.env*
+**/.env*
+.claude
+ios-preview-qr.svg
+dashboard-preview.png

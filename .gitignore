@@ -17,3 +17,6 @@ share/
 .claude/launch.json
 ios-preview-qr.svg
 .DS_Store
+
+.vercel
+.env*
