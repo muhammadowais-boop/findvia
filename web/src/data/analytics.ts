@@ -30,3 +30,15 @@ export const daysOnMarket = {
   Rent: [40, 38, 36, 34, 33, 29],
 } as const;
 export const dayMonths = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * Per-listing engagement for the dashboard's property cards.
+ * Views and inquiries come from the property record; impressions (times the card was shown in search/feeds) follow
+ * the account funnel ratio (48,600 impressions ÷ 26,244 views ≈ 1.85) with a fixed ±15% spread per listing, so
+ * every card differs but the totals stay in line with the Analytics page.
+ */
+export function cardEngagement(p: { id: string; views: number; inquiries: number }) {
+  const seed = [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+  const ratio = (48600 / 26244) * (0.85 + (seed % 31) / 100);
+  return { impressions: Math.round(p.views * ratio), views: p.views, inquiries: p.inquiries };
+}
