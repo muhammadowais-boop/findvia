@@ -1,0 +1,19 @@
+# Dependencies and builds (each app also has its own .gitignore)
+node_modules/
+.next/
+.next-share/
+out/
+dist/
+.expo/
+.vercel/
+*.tsbuildinfo
+
+# Local static copies made for claude.ai artifacts
+share/
+
+# Local-only files
+.env*
+.claude/settings.local.json
+.claude/launch.json
+ios-preview-qr.svg
+.DS_Store
