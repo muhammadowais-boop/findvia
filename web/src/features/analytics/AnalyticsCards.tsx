@@ -257,6 +257,12 @@ export function BranchPerformance() {
 /* ------------------------------------------------------------------ Average days on market */
 
 const DOM_FILTERS = ["All", "Sale", "Rent"] as const;
+/** Lines on the chart. Colours match the dashboard's Sold (mustard) / Rented (charcoal) legend; the average is a grey dashed line. */
+const DOM_SERIES = [
+  { key: "All", label: "Average", color: "#85858A", dashed: true },
+  { key: "Sale", label: "Sale", color: "#DAA21F", dashed: false },
+  { key: "Rent", label: "Rent", color: "#191B23", dashed: false },
+] as const;
 
 export function DaysOnMarket() {
   const [kind, setKind] = useState<(typeof DOM_FILTERS)[number]>("All");
@@ -270,10 +276,14 @@ export function DaysOnMarket() {
     return () => ro.disconnect();
   }, []);
 
-  const data = daysOnMarket[kind];
-  const last = data[data.length - 1];
-  const prev = data[data.length - 2];
+  // "All" compares every line (average, sale, rent); "Sale" / "Rent" focus on that one line.
+  const shown = kind === "All" ? DOM_SERIES : DOM_SERIES.filter((s) => s.key === kind);
+  const main = daysOnMarket[kind];
+  const last = main[main.length - 1];
+  const prev = main[main.length - 2];
   const change = Math.round(((prev - last) / prev) * 100);
+  const n = dayMonths.length;
+  const values = shown.flatMap((s) => [...daysOnMarket[s.key]]);
 
   // Chart drawn at the container's real pixel size so text stays 12px at any card width.
   const AXIS = 30; // y-axis label gutter
@@ -281,19 +291,20 @@ export function DaysOnMarket() {
   const TOP = 8;
   const W = Math.max(0, size.w - AXIS);
   const H = Math.max(0, size.h - BOTTOM - TOP);
-  const step = 10;
-  const lo = Math.floor((Math.min(...data) - 4) / step) * step;
-  const hi = Math.ceil((Math.max(...data) + 2) / step) * step;
+  const step = Math.max(...values) - Math.min(...values) > 25 ? 20 : 10;
+  const lo = Math.floor((Math.min(...values) - 4) / step) * step;
+  const hi = Math.ceil((Math.max(...values) + 2) / step) * step;
   const ticks = Array.from({ length: (hi - lo) / step + 1 }, (_, i) => lo + i * step);
-  const x = (i: number) => AXIS + (W * i) / (data.length - 1);
+  const x = (i: number) => AXIS + (W * i) / (n - 1);
   const y = (v: number) => TOP + H - ((v - lo) / (hi - lo)) * H;
-  const line = data.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
+  const path = (d: readonly number[]) => d.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(" ");
+  const focus = shown.length === 1 ? shown[0] : DOM_SERIES[0];
 
   return (
     <Card className="col-span-12 flex flex-1 flex-col">
       <CardHeader
         title="Avg. days on market"
-        subtitle="Listing to sale or lease · Jul – Dec 2026"
+        subtitle={`Listing to ${kind === "All" ? "sale or lease" : kind === "Sale" ? "sale" : "lease"} · Jul – Dec 2026`}
         action={
           <Segmented
             value={kind}
@@ -306,22 +317,40 @@ export function DaysOnMarket() {
         }
       />
 
-      <div className="mt-4 flex items-end gap-2.5">
+      <div className="mt-4 flex flex-wrap items-end gap-x-2.5 gap-y-1">
         <Figure value={String(last)} unit="days" className="[&>span]:text-[15px] [&>span]:tracking-normal" />
         <span className="mb-2 inline-flex items-center gap-0.5 rounded-full bg-success-soft px-1.5 py-0.5 text-[11px] font-semibold text-success tabular">
           <ArrowDown size={10} color="currentColor" />
           {change}%
         </span>
-        <span className="mb-2 text-xs text-ink-muted">faster than Nov</span>
+        <span className="mb-2 text-xs text-ink-muted">vs Nov</span>
+        {/* Legend (All): dot · label · December value */}
+        {kind === "All" && (
+          <ul className="mb-2 ml-auto flex items-center gap-2.5 text-xs">
+            {DOM_SERIES.map((s) => (
+              <li key={s.key} className="flex items-center gap-1.5 text-ink-muted">
+                <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
+                {s.label}
+                <span className="font-semibold text-ink-strong tabular">{daysOnMarket[s.key][n - 1]}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div ref={box} className="relative mt-3 min-h-[150px] flex-1" onMouseLeave={() => setHover(null)}>
         {size.w > 0 && (
-          <svg width={size.w} height={size.h} className="absolute inset-0 overflow-visible" role="img" aria-label={`Average days on market, ${kind.toLowerCase()} listings: ${data.join(", ")} days`}>
+          <svg
+            width={size.w}
+            height={size.h}
+            className="absolute inset-0 overflow-visible"
+            role="img"
+            aria-label={shown.map((s) => `${s.label}: ${daysOnMarket[s.key].join(", ")} days`).join("; ")}
+          >
             <defs>
               <linearGradient id="dom-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#DAA21F" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#DAA21F" stopOpacity="0" />
+                <stop offset="0%" stopColor={focus.color} stopOpacity="0.16" />
+                <stop offset="100%" stopColor={focus.color} stopOpacity="0" />
               </linearGradient>
             </defs>
             {/* Gridlines + minimal y-axis */}
@@ -333,15 +362,40 @@ export function DaysOnMarket() {
                 </text>
               </g>
             ))}
-            <path d={`${line} L${x(data.length - 1)},${TOP + H} L${x(0)},${TOP + H} Z`} fill="url(#dom-area)" />
-            <path d={line} fill="none" stroke="#DAA21F" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            {data.map((v, i) => (
-              <g key={i}>
-                <rect x={x(i) - W / (data.length - 1) / 2} y={0} width={W / (data.length - 1)} height={size.h} fill="transparent" onMouseEnter={() => setHover(i)} />
-                {hover === i && <line x1={x(i)} x2={x(i)} y1={TOP} y2={TOP + H} stroke="#E0E0E3" strokeDasharray="3 3" />}
-                <circle cx={x(i)} cy={y(v)} r={hover === i ? 4 : 3} fill="#fff" stroke={hover === i ? "#191B23" : "#DAA21F"} strokeWidth={2} className="pointer-events-none transition-all duration-200" />
+            {/* Area under the focused line (average in All) */}
+            <path d={`${path(daysOnMarket[focus.key])} L${x(n - 1)},${TOP + H} L${x(0)},${TOP + H} Z`} fill="url(#dom-area)" />
+            {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={TOP} y2={TOP + H} stroke="#E0E0E3" strokeDasharray="3 3" />}
+            {shown.map((s) => (
+              <path
+                key={s.key}
+                d={path(daysOnMarket[s.key])}
+                fill="none"
+                stroke={s.color}
+                strokeWidth={s.key === focus.key ? 2.25 : 1.75}
+                strokeDasharray={s.dashed && shown.length > 1 ? "5 4" : undefined}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            ))}
+            {shown.map((s) =>
+              daysOnMarket[s.key].map((v, i) => (
+                <circle
+                  key={`${s.key}${i}`}
+                  cx={x(i)}
+                  cy={y(v)}
+                  r={hover === i ? 4 : 3}
+                  fill="#fff"
+                  stroke={s.color}
+                  strokeWidth={2}
+                  className="pointer-events-none transition-all duration-200"
+                />
+              )),
+            )}
+            {dayMonths.map((m, i) => (
+              <g key={m}>
+                <rect x={x(i) - W / (n - 1) / 2} y={0} width={W / (n - 1)} height={size.h} fill="transparent" onMouseEnter={() => setHover(i)} />
                 <text x={x(i)} y={size.h - 6} textAnchor="middle" fontSize={12} fill={hover === i ? "#191B23" : "#85858A"} fontWeight={hover === i ? 500 : 400}>
-                  {dayMonths[i]}
+                  {m}
                 </text>
               </g>
             ))}
@@ -352,11 +406,26 @@ export function DaysOnMarket() {
             role="tooltip"
             data-arrow="bottom"
             className="glass-tip animate-pop-in pointer-events-none absolute -translate-x-1/2 -translate-y-full whitespace-nowrap py-2"
-            style={{ left: `clamp(60px, ${x(hover)}px, calc(100% - 60px))`, top: y(data[hover]) - 12 }}
+            style={{ left: `clamp(70px, ${x(hover)}px, calc(100% - 70px))`, top: y(Math.max(...shown.map((s) => daysOnMarket[s.key][hover]))) - 12 }}
           >
-            <p className="text-[15px] font-medium tabular">
-              {data[hover]} <span className="text-[12px] font-normal text-ink-muted">days · {dayMonths[hover]}</span>
-            </p>
+            {shown.length === 1 ? (
+              <p className="text-[15px] font-medium tabular">
+                {main[hover]} <span className="text-[12px] font-normal text-ink-muted">days · {dayMonths[hover]}</span>
+              </p>
+            ) : (
+              <>
+                <p className="text-[12px] text-ink-muted">{dayMonths[hover]} · days on market</p>
+                <ul className="mt-1 space-y-0.5">
+                  {shown.map((s) => (
+                    <li key={s.key} className="flex items-center gap-2 text-[13px]">
+                      <span className="h-2 w-2 rounded-full" style={{ background: s.color }} />
+                      <span className="text-ink-muted">{s.label}</span>
+                      <span className="ml-auto pl-3 font-semibold tabular">{daysOnMarket[s.key][hover]}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         )}
       </div>
