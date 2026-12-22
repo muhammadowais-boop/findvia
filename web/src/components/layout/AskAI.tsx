@@ -37,10 +37,10 @@ export function AskAI() {
         className="ai-glow group flex h-10 w-10 items-center justify-center gap-2 rounded-full text-[14px] font-semibold tracking-[-0.01em] cursor-pointer sm:w-auto sm:justify-start sm:pl-3 sm:pr-4"
       >
         {/* Twinkling sparkles (decorative) */}
-        <Sparkle className="ai-glow-spark right-[18%] top-[5px] h-2 w-2 text-white/85" />
-        <Sparkle className="ai-glow-spark bottom-[6px] right-[8%] h-1.5 w-1.5 text-white/75 [animation-delay:0.8s]" />
-        <Sparkle className="ai-glow-spark left-[46%] top-[4px] hidden h-1.5 w-1.5 text-[#f2d27a]/80 [animation-delay:1.5s] sm:block" />
-        <Sparkle className="h-[18px] w-[18px] shrink-0 text-[#e9b949] transition-transform duration-300 group-hover:rotate-12" />
+        <Sparkle className="ai-glow-spark right-[18%] top-[5px] h-2 w-2 text-white/90" />
+        <Sparkle className="ai-glow-spark bottom-[6px] right-[8%] h-1.5 w-1.5 text-white/80 [animation-delay:0.8s]" />
+        <Sparkle className="ai-glow-spark left-[46%] top-[4px] hidden h-1.5 w-1.5 text-white/90 [animation-delay:1.5s] sm:block" />
+        <Sparkle className="h-[18px] w-[18px] shrink-0 text-[#191b23] transition-transform duration-300 group-hover:rotate-12" />
         <span className="hidden sm:inline">Ask AI agents</span>
       </button>
 

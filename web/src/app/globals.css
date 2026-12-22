@@ -223,16 +223,16 @@ body {
       0 2px 6px -3px rgba(25, 27, 35, 0.14);
   }
 
-  /* "Ask AI agents" call to action: brand charcoal → mustard pill with a soft mustard glow and twinkling sparkles */
+  /* "Ask AI agents" call to action: all-gold mustard gradient pill with a soft gold glow and twinkling sparkles */
   .ai-glow {
     position: relative;
     isolation: isolate;
-    color: #ffffff;
-    background: linear-gradient(100deg, #191b23 0%, #262833 48%, #6e5418 80%, #daa21f 100%);
+    color: #191b23;
+    background: linear-gradient(100deg, #f5d98a 0%, #e9b949 35%, #daa21f 68%, #b8860f 100%);
     box-shadow:
-      0 0 0 4px rgba(218, 162, 31, 0.18),
-      0 10px 26px -10px rgba(25, 27, 35, 0.7),
-      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      0 0 0 4px rgba(218, 162, 31, 0.2),
+      0 10px 26px -10px rgba(184, 134, 15, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
     transition: box-shadow 300ms ease, transform 300ms ease;
   }
   .ai-glow:hover {
